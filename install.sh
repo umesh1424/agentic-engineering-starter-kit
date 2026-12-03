@@ -123,9 +123,16 @@ dry|--dry-run)
     mkdir -p "$CH/$(dirname "$rel")"; ln -sfn "$REPO/claude/$rel" "$CH/$rel"
   done < <(managed)
   # settings.json: write the merge to a temp file, then move it into place (replaces a symlink, never writes through).
-  merged_settings > "$CH/settings.json.kit-new" && mv "$CH/settings.json.kit-new" "$CH/settings.json"
+  staged=$(mktemp "$CH/.kit-new.XXXXXX")
+  trap 'rm -f "$staged"' EXIT
+  merged_settings > "$staged"
+  mv -f "$staged" "$CH/settings.json"
   if ! has_import && ! own_claude_md; then
-    if [ -L "$CH/CLAUDE.md" ]; then cp "$CH/CLAUDE.md" "$CH/CLAUDE.md.kit-new" && mv "$CH/CLAUDE.md.kit-new" "$CH/CLAUDE.md"; fi
+    if [ -L "$CH/CLAUDE.md" ]; then
+      staged=$(mktemp "$CH/.kit-new.XXXXXX")
+      cp "$CH/CLAUDE.md" "$staged"
+      mv -f "$staged" "$CH/CLAUDE.md"
+    fi
     { [ -s "$CH/CLAUDE.md" ] && printf '\n# Agentic engineering kit (remove this line to stop loading it)\n'; echo "$IMPORT"; } >> "$CH/CLAUDE.md"
   fi
   while read -r c; do

@@ -30,6 +30,9 @@ rc 2 "a boolean count is bad input" $R check base.json bool.json
 echo '[1]' > list.json
 rc 2 "a non-object file is bad input" $R check base.json list.json
 rc 2 "a missing file is bad input" $R check base.json nope.json
+echo '{"a.py": 4, "a.py": 1}' > duplicate.json
+rc 2 "a duplicate key cannot hide a raised count" $R check base.json duplicate.json
+rc 2 "a duplicate baseline key is bad input" $R check duplicate.json same.json
 rc 2 "an unknown command is a usage error" $R frob base.json same.json
 rc 2 "--report-only is only for check" $R shrink base.json same.json --report-only
 
@@ -41,4 +44,37 @@ eq "shrink writes the new baseline and drops zeros" "$(python3 -c 'import json;p
 cp base.json keep.json
 rc 1 "shrink refuses while a count is up" $R shrink keep.json up.json
 eq "a refused shrink leaves the baseline untouched" "$(cmp -s keep.json base.json && echo same)" "same"
+
+rc 2 "a failed replacement exits with a file error" python3 - "$ROOT/bin/ratchet.py" <<'PY'
+import runpy
+import sys
+from unittest.mock import patch
+
+main = runpy.run_path(sys.argv[1])["main"]
+with patch("os.replace", side_effect=OSError("simulated replacement failure")):
+    sys.exit(main(["shrink", "keep.json", "cur.json"]))
+PY
+eq "a failed replacement leaves the baseline untouched" "$(cmp -s keep.json base.json && echo same)" "same"
+eq "a failed replacement removes the temporary directory" "$(find . -name '.ratchet-*' -print)" ""
+
+rc 1 "shrink compares against the baseline after acquiring the lock" python3 - "$ROOT/bin/ratchet.py" <<'PY'
+import os
+import runpy
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+baseline = Path("concurrent.json")
+baseline.write_text('{"a": 10}', encoding="utf-8")
+Path("candidate.json").write_text('{"a": 8}', encoding="utf-8")
+
+def previous_writer_finished(*args):
+    baseline.write_text('{"a": 5}', encoding="utf-8")
+
+main = runpy.run_path(sys.argv[1])["main"]
+lock_call = "msvcrt.locking" if os.name == "nt" else "fcntl.flock"
+with patch(lock_call, side_effect=previous_writer_finished):
+    sys.exit(main(["shrink", str(baseline), "candidate.json"]))
+PY
+eq "a stale candidate cannot overwrite the smaller baseline" "$(cat concurrent.json)" '{"a": 5}'
 finish

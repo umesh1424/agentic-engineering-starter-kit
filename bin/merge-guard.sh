@@ -10,7 +10,10 @@ R=$1; P=$2; SHA=$3; MIN=${4:-3}
 printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "GUARD-REFUSED: give the full 40-character sha (got '$SHA')"; exit 1; }
 case "$P" in ''|*[!0-9]*) echo "GUARD-REFUSED: PR must be a number (got '$P')"; exit 1;; esac
 # At least one required check, as a whole number: "abc" would otherwise compare as 0 and allow zero checks.
-case "$MIN" in ''|*[!0-9]*|0) echo "GUARD-REFUSED: minimum checks must be a whole number >= 1 (got '$MIN')"; exit 1;; esac
+if ! [[ $MIN =~ ^0*[1-9][0-9]*$ ]]; then
+  echo "GUARD-REFUSED: minimum checks must be a whole number >= 1 (got '$MIN')"
+  exit 1
+fi
 [ -n "${GH_ACCOUNT:-}" ] && { GH_TOKEN=$(gh auth token -u "$GH_ACCOUNT") || exit 1; export GH_TOKEN; }
 TRIES=${POLL_TRIES:-45}; NAP=${POLL_SLEEP:-20}
 for _ in $(seq 1 "$TRIES"); do

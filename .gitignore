@@ -12,4 +12,5 @@ claude/memory/
 dist/
 state/
 __pycache__/
+.*.ratchet-lock
 .share-build

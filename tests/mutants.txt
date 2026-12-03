@@ -108,7 +108,7 @@ install.sh | test_install.sh | ts=$(printf '%04d' "$seq_n")-$(date +%Y%m%d-%H%M%
 bin/scan.sh | test_scan.sh | case "$names" in /*) ;; *) names="$PWD/$names";; esac | :
 bin/tests-lock.sh | test_tests_lock.sh | ex=$(git -C "$repo" rev-parse --git-path info/exclude) | ex=.git/info/exclude
 claude/hooks/verify-before-done.sh | test_e2e.sh | [ -n "$DIRTY" ] || [ -n "$UNPUSHED" ] || exit 0 | [ -n "$DIRTY" ] || exit 0
-bin/merge-guard.sh | test_merge_tools.sh | case "$MIN" in ''|*[!0-9]*|0) echo | case "$MIN" in '') echo
+bin/merge-guard.sh | test_merge_tools.sh | if ! [[ $MIN =~ ^0*[1-9][0-9]*$ ]]; then | if false; then
 bin/scan.sh | test_scan.sh | grep -Eif "$names" /dev/null >/dev/null 2>&1; [ $? -eq 2 ] && { | false && {
 bin/scan.sh | test_scan.sh | { [ -f "$names" ] && [ -r "$names" ] && [ -s "$names" ]; } | [ -r "$names" ]
 bin/review_tier.py | test_review_tier.sh | |(^|/)tests/test_[^/]*\.sh$") | |(^|/)tests?/[^/]*\.(py|sh)$")

@@ -9,6 +9,7 @@ cat > "$CH/settings.json" <<'EOF'
  "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "~/my-stop.sh"}]}]}}
 EOF
 printf 'My own rules.\n' > "$CH/CLAUDE.md"
+printf 'existing file\n' > "$CH/settings.json.kit-new"
 echo "old lane role" > "$CH/roles/lane.md"
 echo "MY_CONF=1" > "$CH/guard.conf"
 echo "session state" > "$CH/hooks/.state/verify-x"
@@ -34,6 +35,8 @@ ok "dry run changed nothing" cmp -s "$TMP/before.sha" "$TMP/after-dry.sha"
 FAKE_CLAUDE_VER=2.1.200 /bin/bash "$I" > "$TMP/old.out"
 ok "an old Claude Code only warns" grep -q "older than 2.1.290" "$TMP/old.out"
 /bin/bash "$I" --apply > "$TMP/apply.out"
+eq "apply preserves an existing settings staging filename" "$(cat "$CH/settings.json.kit-new")" "existing file"
+eq "apply removes its temporary files" "$(find "$CH" -name '.kit-new.*' -print)" ""
 ok "settings.json stays a plain file (not a symlink)" test -f "$CH/settings.json" -a ! -L "$CH/settings.json"
 eq "your own setting is kept" "$(jq -r .model "$CH/settings.json")" "my-model"
 ok "your own deny rule is kept" jq -e '.permissions.deny | index("Read(~/mine/**)")' "$CH/settings.json"

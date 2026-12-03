@@ -45,6 +45,8 @@ echo broken > "$R/src.txt"
 ev=$(jq -n --arg d "$R" '{cwd:$d,session_id:"s1",stop_hook_active:false}')
 hook verify-before-done.sh "$ev" 2>/dev/null; eq "untrusted repo: its check code is NOT run (turn ends)" "$?" "0"
 HOME=$H TRUSTED_REPOS_FILE=$CH/trusted-repos /bin/bash "$ROOT/bin/trust-repo.sh" "$R" >/dev/null
+(cd "$R" && hook verify-before-done.sh '{"session_id":"missing-cwd"}') 2>/dev/null
+eq "Stop event without cwd does not run checks in the inherited directory" "$?" "0"
 hook verify-before-done.sh "$ev" 2>"$TMP/first.err"; eq "trusted repo: Stop hook blocks (exit 2) while checks fail" "$?" "2"
 # Found in a live Claude Code run: any stray shell error in the first block's stderr made Claude Code end the
 # turn instead of continuing. The block message must be the first and only kind of line.

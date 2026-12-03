@@ -16,6 +16,7 @@
 IN=$(cat)
 [ "$(printf '%s' "$IN" | jq -r '.stop_hook_active // false')" = "true" ] && exit 0   # never loop
 CWD=$(printf '%s' "$IN" | jq -r '.cwd // ""'); SID=$(printf '%s' "$IN" | jq -r '.session_id // "nosession"')
+[ -n "$CWD" ] || exit 0
 ROOT=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null) || exit 0
 TRUST=${TRUSTED_REPOS_FILE:-$HOME/.claude/trusted-repos}
 MAIN=$(git -C "$ROOT" worktree list --porcelain 2>/dev/null | awk '/^worktree /{print substr($0,10); exit}')

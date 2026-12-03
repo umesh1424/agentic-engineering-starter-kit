@@ -117,6 +117,7 @@ pr o/r 21 OPEN CLEAN 3 0 0;  rc 1 "guard refuses a 7-char prefix of the right sh
 rc 1 "guard refuses a non-numeric PR" /bin/bash "$G" o/r '#21' "$SHA" 3
 pr o/r 22 OPEN CLEAN 0 0 0;  rc 1 "guard refuses a non-numeric minimum-checks (zero checks can't pass)" /bin/bash "$G" o/r 22 "$SHA" abc
 rc 1 "guard refuses minimum-checks 0" /bin/bash "$G" o/r 22 "$SHA" 0
+rc 1 "guard refuses zero-padded minimum-checks 00" /bin/bash "$G" o/r 22 "$SHA" 00
 : > "$FAKE_GH/merged.log"; pr o/q 10 OPEN CLEAN 3 0 0 "VERIFIED $SHA"
 printf 'o/q #10 %s\no/q 10 %s\n' "$SHA" "${SHA:0:12}" > "$TMP/state/queue.txt"
 out=$(echo agent > "$TMP/tier"; /bin/bash "$ROOT/bin/merge-queue.sh" 2>&1)
