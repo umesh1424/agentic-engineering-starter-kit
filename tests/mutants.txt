@@ -80,7 +80,7 @@ bin/scan.sh | test_scan.sh | git ls-files -z --cached | git ls-files --cached
 bin/scan.sh | test_scan.sh | report session-state-path "$f" | :
 install.sh | test_install.sh | missing) rm -rf "$dst";; | missing) :;;
 install.sh | test_install.sh | merged_settings > /dev/null || { echo | true || { echo
-install.sh | test_install.sh | merged_settings > "$CH/settings.json.kit-new" | cp "$KIT_SETTINGS" "$CH/settings.json.kit-new"
+install.sh | test_install.sh | merged_settings > "$staged" | cp "$KIT_SETTINGS" "$staged"
 install.sh | test_install.sh | has_import() { [ -f "$CH/CLAUDE.md" ] && grep -qxF "$IMPORT" "$CH/CLAUDE.md"; } | has_import() { false; }
 install.sh | test_install.sh | || { bad=1; printf | || { printf
 bin/settings-merge.py | test_install.sh | if not commands([g]) <= have: | if True:
